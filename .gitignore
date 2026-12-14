@@ -1,0 +1,29 @@
+# ===== UE 可再生成目录 =====
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# ===== IDE / 解决方案（右键 .uproject 生成）=====
+.vs/
+.idea/
+.vscode/
+*.sln
+*.slnx
+*.suo
+*.DotSettings.user
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+*.pdb
+*.mdb
+*.opendb
+
+# ===== 本地个人设置 =====
+Config/DefaultEditorPerProjectUserSettings.ini
+
+# ===== 系统垃圾 =====
+.DS_Store
+Thumbs.db
+*.log
