@@ -55,6 +55,9 @@ private:
 
 	FTimerHandle ScanTimer;
 	FTimerHandle LifeTimer;
+	
+	UFUNCTION()
+	void OnTimerFinished();
 
 	float CurRadius = 0.f;
 	float CurSlowScale = 0.3f;

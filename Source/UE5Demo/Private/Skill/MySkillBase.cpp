@@ -46,10 +46,10 @@ void UMySkillBase::StartCooldown()
 				CooldownTimerHandle, 
 				this, 
 				&UMySkillBase::OnCooldownFinished, 
-				CurrentSkillData.CooldownTime, 
+				CurrentCooldown, 
 				false
 			);
-			OnSkillCooldownStarted.Broadcast(CurrentSkillData.CooldownTime);
+			OnSkillCooldownStarted.Broadcast(CurrentCooldown);
 		}
 	}
 	

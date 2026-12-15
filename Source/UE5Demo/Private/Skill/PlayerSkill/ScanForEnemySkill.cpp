@@ -121,6 +121,7 @@ bool UScanForEnemySkill::ActivateSkill(AActor* OwnerActor)
 		Player->NearestEnemyPathLength = 0.f;
 	}
 	
+	
 	//画扫描范围
 	DrawDebugCone(
 		GetWorld(),
@@ -128,7 +129,7 @@ bool UScanForEnemySkill::ActivateSkill(AActor* OwnerActor)
 		FMath::DegreesToRadians(ScanAngle / 2.f),
 		FMath::DegreesToRadians(ScanAngle / 2.f),
 		12,
-		FColor::Cyan, false, 5.f
+		FColor::Cyan, false, CurrentCooldown
 		);
 	
 	//打印结果
@@ -145,7 +146,7 @@ bool UScanForEnemySkill::ActivateSkill(AActor* OwnerActor)
 	Player->OnScanDataUpdated.Broadcast();
 	FTimerHandle MyTimerHandle;
 	GetWorld()->GetTimerManager().SetTimer(MyTimerHandle, this, &UScanForEnemySkill::OnTimerFinished, 
-		5.0f,  // 5秒后执行
+		CurrentCooldown,  // 冷却结束后执行
 		false  // false表示只执行一次，true表示循环
 	);
 	return true;

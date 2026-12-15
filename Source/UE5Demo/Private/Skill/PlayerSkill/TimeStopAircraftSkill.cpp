@@ -5,6 +5,7 @@
 #include "Engine/OverlapResult.h"
 #include "TimerManager.h"
 #include "Components/StaticMeshComponent.h"
+#include "Character/MyPlayer.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
@@ -164,9 +165,13 @@ void UTimeStopAircraftSkill::ClearFieldVisual()
 	}
 }
 
+
 bool UTimeStopAircraftSkill::ActivateSkill(AActor* OwnerActor)
 {
-	UE_LOG(LogTemp, Warning, TEXT("成功释放技能AAA"));
+	if (!Super::ActivateSkill(OwnerActor)) return false;
+	
+	AMyPlayer* Player = Cast<AMyPlayer>(OwnerActor);
+	if (!Player || !GetWorld()) return false;
 
 	if (!OwnerActor)
 	{
@@ -214,6 +219,18 @@ bool UTimeStopAircraftSkill::ActivateSkill(AActor* OwnerActor)
 		{
 			ApplyAreaSlow(nullptr, HitLoc, FieldRadius, FieldDuration, SlowScaleValue);
 		});
+	
+	FTimerHandle MyTimerHandle;
+	GetWorld()->GetTimerManager().SetTimer(MyTimerHandle, this, &UTimeStopAircraftSkill::OnTimerFinished, 
+		CurrentCooldown,  // 冷却结束后执行
+		false  // false表示只执行一次，true表示循环
+	);
 
 	return true;
+}
+
+void UTimeStopAircraftSkill::OnTimerFinished()
+{
+	//倒计时结束
+	UE_LOG(LogTemp, Warning, TEXT("时停技能倒计时结束"));
 }
