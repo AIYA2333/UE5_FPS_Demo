@@ -17,17 +17,12 @@ public:
 
 	virtual bool ActivateSkill(AActor* OwnerActor) override;
 
-	virtual void ApplyAreaSlow(
-		AActor* OwnerActor,
-		const FVector& Center,
-		float Radius,
-		float Duration,
-		float SlowScale) override;
+	void TimeAreaSlow(const FVector& Center, float Radius, float Duration, float SlowScale);
 
 private:
-	void ScanAndApplySlow();
-	void RestoreAllSlow();
-	void ClearFieldVisual();
+	void ScanAndTimeSlow(); //扫描并施加时间减速
+	void RestoreAllSlow(); //恢复所有减速
+	void ClearFieldVisual();   //清理领域球
 
 	UPROPERTY(EditDefaultsOnly, Category = "Skill")
 	TSubclassOf<AAirCraftProjectile> ProjectileClass;
@@ -48,16 +43,13 @@ private:
 	UMaterialInterface* FieldSphereMaterial = nullptr;
 
 	UPROPERTY()
-	TArray<AActor*> SlowedActors;
+	TArray<TWeakObjectPtr<AActor>> SlowedActors;
 
 	UPROPERTY()
 	UStaticMesh* FieldSphereMesh = nullptr;
 
 	FTimerHandle ScanTimer;
 	FTimerHandle LifeTimer;
-	
-	UFUNCTION()
-	void OnTimerFinished();
 
 	float CurRadius = 0.f;
 	float CurSlowScale = 0.3f;

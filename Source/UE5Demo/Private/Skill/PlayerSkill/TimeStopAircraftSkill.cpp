@@ -29,37 +29,25 @@ UTimeStopAircraftSkill::UTimeStopAircraftSkill()
 	}
 }
 
-void UTimeStopAircraftSkill::ApplyAreaSlow(
-	AActor* OwnerActor,
-	const FVector& Center,
-	float Radius,
-	float Duration,
-	float SlowScale)
+void UTimeStopAircraftSkill::TimeAreaSlow(const FVector& Center,float Radius,
+	float Duration,float SlowScale)
 {
 	UWorld* World = GetWorld();
-	if (!World)
-	{
-		return;
-	}
+	if (!World) return;
 
 	CurRadius = Radius;
 	CurSlowScale = SlowScale;
 
 	ClearFieldVisual();
 
-	UE_LOG(LogTemp, Warning, TEXT("创建范围显示球"));
-
 	FieldVisual = NewObject<UStaticMeshComponent>(this);
 
 	if (FieldVisual && FieldSphereMesh)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("进入判断"));
-
 		FieldVisual->SetStaticMesh(FieldSphereMesh);
 
 		if (FieldSphereMaterial)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("挂材质"));
 			FieldVisual->SetMaterial(0, FieldSphereMaterial);
 		}
 
@@ -71,23 +59,15 @@ void UTimeStopAircraftSkill::ApplyAreaSlow(
 	}
 
 	World->GetTimerManager().ClearTimer(ScanTimer);
-	World->GetTimerManager().SetTimer(
-		ScanTimer,
-		this,
-		&UTimeStopAircraftSkill::ScanAndApplySlow,
-		0.1f,
-		true);
+	World->GetTimerManager().SetTimer(ScanTimer,this,&UTimeStopAircraftSkill::ScanAndTimeSlow,
+		0.1f,true);
 
 	World->GetTimerManager().ClearTimer(LifeTimer);
-	World->GetTimerManager().SetTimer(
-		LifeTimer,
-		this,
-		&UTimeStopAircraftSkill::RestoreAllSlow,
-		Duration,
-		false);
+	World->GetTimerManager().SetTimer(LifeTimer,this,&UTimeStopAircraftSkill::RestoreAllSlow,
+		Duration,false);
 }
 
-void UTimeStopAircraftSkill::ScanAndApplySlow()
+void UTimeStopAircraftSkill::ScanAndTimeSlow()
 {
 	UWorld* World = GetWorld();
 
@@ -104,46 +84,31 @@ void UTimeStopAircraftSkill::ScanAndApplySlow()
 	FCollisionObjectQueryParams ObjParams;
 	ObjParams.AddObjectTypesToQuery(ECC_Pawn);
 
-	World->OverlapMultiByObjectType(
-		Hits,
-		Center,
-		FQuat::Identity,
-		ObjParams,
-		Shape);
+	World->OverlapMultiByObjectType(Hits,Center,FQuat::Identity,ObjParams,Shape);
 
 	for (const FOverlapResult& R : Hits)
 	{
 		AActor* Target = R.GetActor();
 
 		ACharacter* C = Cast<ACharacter>(Target);
-		if (!C)
-		{
-			continue;
-		}
+		if (!C) continue;
 
-		if (!Target->ActorHasTag(FName(TEXT("Enemy"))))
-		{
-			continue;
-		}
+		if (!Target->ActorHasTag(FName(TEXT("Enemy")))) continue;
 
 		if (!SlowedActors.Contains(Target))
 		{
 			SlowedActors.Add(Target);
 			Target->CustomTimeDilation = CurSlowScale;
-
-			UE_LOG(LogTemp, Log, TEXT("TimeStop: 减速 %s"), *Target->GetName());
 		}
 	}
 }
 
 void UTimeStopAircraftSkill::RestoreAllSlow()
 {
-	for (AActor* A : SlowedActors)
+	for (const TWeakObjectPtr<AActor>& A : SlowedActors)
 	{
-		if (A)
-		{
+		if (A.IsValid()) 
 			A->CustomTimeDilation = 1.f;
-		}
 	}
 
 	SlowedActors.Empty();
@@ -172,11 +137,6 @@ bool UTimeStopAircraftSkill::ActivateSkill(AActor* OwnerActor)
 	
 	AMyPlayer* Player = Cast<AMyPlayer>(OwnerActor);
 	if (!Player || !GetWorld()) return false;
-
-	if (!OwnerActor)
-	{
-		return false;
-	}
 
 	UWorld* World = OwnerActor->GetWorld();
 
@@ -214,23 +174,16 @@ bool UTimeStopAircraftSkill::ActivateSkill(AActor* OwnerActor)
 	Flyer->InitDirection(OwnerActor->GetActorForwardVector());
 
 	// 命中敌人时，在命中点展开时停球
+	TWeakObjectPtr<UTimeStopAircraftSkill> WeakThis(this);
 	Flyer->SetOnEnemyHitCallback(
-		[this](const FVector& HitLoc, AActor* /*Proj*/)
+	[WeakThis](const FVector& HitLoc, AActor* /*Proj*/)
+	{
+		if (UTimeStopAircraftSkill* Skill = WeakThis.Get())
 		{
-			ApplyAreaSlow(nullptr, HitLoc, FieldRadius, FieldDuration, SlowScaleValue);
-		});
-	
-	FTimerHandle MyTimerHandle;
-	GetWorld()->GetTimerManager().SetTimer(MyTimerHandle, this, &UTimeStopAircraftSkill::OnTimerFinished, 
-		CurrentCooldown,  // 冷却结束后执行
-		false  // false表示只执行一次，true表示循环
-	);
+			Skill->TimeAreaSlow(HitLoc, Skill->FieldRadius,
+								 Skill->FieldDuration, Skill->SlowScaleValue);
+		}
+	});
 
 	return true;
-}
-
-void UTimeStopAircraftSkill::OnTimerFinished()
-{
-	//倒计时结束
-	UE_LOG(LogTemp, Warning, TEXT("时停技能倒计时结束"));
 }

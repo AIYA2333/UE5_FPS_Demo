@@ -19,6 +19,7 @@ bool UScanForEnemySkill::ActivateSkill(AActor* OwnerActor)
 	AMyPlayer* Player = Cast<AMyPlayer>(OwnerActor);
 	if (!Player || !GetWorld()) return false;
 	
+	//计算扫描锥体的参数
 	FVector StartLoc = Player->GetActorLocation();
 	FVector ForwardVec = Player->GetActorForwardVector();
 	float CosHalfAngle = FMath::Cos(FMath::DegreesToRadians(ScanAngle / 2.f));
@@ -35,16 +36,14 @@ bool UScanForEnemySkill::ActivateSkill(AActor* OwnerActor)
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
 
 	float BestPathLength = TNumericLimits<float>::Max();
-	TArray<FVector> BestPathPoints;
-	
-	float BestDist = TNumericLimits<float>::Max();
-	AActor* BestEnemy = nullptr;
+	TArray<FVector> BestPathPoints;  //最短路径
+	AActor* BestEnemy = nullptr;  //最近敌人
 	
 	
 	
 	for (AActor* Actor : AllActors)
 	{
-		//判断是否有指定的GameplayTag
+		//判断是否有指定的敌人Tag
 		if (!Actor->ActorHasTag(EnemyTagName)) continue;
 		FVector DirToEnemy = Actor->GetActorLocation() - StartLoc;
 		float Distance = DirToEnemy.Size();
@@ -84,7 +83,7 @@ bool UScanForEnemySkill::ActivateSkill(AActor* OwnerActor)
 					if (PathLen > 0.f && PathLen < BestPathLength)
 					{
 						BestPathLength = PathLen;
-						BestPathPoints = PathPoints;   // TArray 拷贝，小数据量可接受
+						BestPathPoints = PathPoints;
 						BestEnemy = Actor;
 					}
 				}
@@ -102,9 +101,9 @@ bool UScanForEnemySkill::ActivateSkill(AActor* OwnerActor)
 		Player->NearestEnemyPathPoints = BestPathPoints;
 		Player->NearestEnemy = BestEnemy;
 		Player->NearestEnemyPathLength = BestPathLength;
-		Player->LockedEnemyActor = BestEnemy;   // ★ 同步写入追踪目标
+		Player->LockedEnemyActor = BestEnemy;   // 同步写入追踪目标（后续修改）
 
-		// 用一条醒目的线单独标出「最近路径」，调试时一眼能看出选对了
+		// 用一条线单独标出「最短路径」
 		for (int32 i = 0; i < BestPathPoints.Num() - 1; ++i)
 		{
 			DrawDebugLine(GetWorld(), BestPathPoints[i], BestPathPoints[i + 1],

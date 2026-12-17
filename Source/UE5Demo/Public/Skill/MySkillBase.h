@@ -26,8 +26,6 @@ public:
 	// 暴露一个行句柄，蓝图里可以直接下拉选择 DataTable 和对应的行
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SkillConfig")
 	FDataTableRowHandle SkillDataRow;
-	
-	// 提供给外部读取的变量（从 DataTable 里拉出来的）
 	UPROPERTY(BlueprintReadOnly, Category = "SkillConfig")
 	FSkillDataRow CurrentSkillData;
 	
@@ -42,9 +40,6 @@ public:
 	//返回值bool代表是否释放成功
 	UFUNCTION(BlueprintCallable, Category = "Skill")
 	virtual bool ActivateSkill(AActor* OwnerActor);
-	
-	//范围减速技能：默认空实现，具体技能子类覆盖
-	virtual void ApplyAreaSlow(AActor* OwnerActor, const FVector& Center, float Radius, float Duration, float SlowScale);
 	
 	//检查是否可以释放技能
 	UFUNCTION(BlueprintPure, Category = "Skill")

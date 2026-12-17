@@ -26,17 +26,6 @@ AAirCraftProjectile::AAirCraftProjectile()
 	{
 		VisualMesh->SetStaticMesh(SphereObj.Object);
 	}
-
-	if (UCharacterMovementComponent* CMC = GetCharacterMovement())
-	{
-		CMC->DefaultLandMovementMode = MOVE_Flying;
-		CMC->SetMovementMode(MOVE_Flying);
-		CMC->GravityScale = 0.f;
-		CMC->bOrientRotationToMovement = true;
-		CMC->RotationRate = FRotator(0.f, 360.f, 0.f);
-		CMC->MaxWalkSpeed = Speed;
-	}
-
 	AutoPossessAI = EAutoPossessAI::Disabled;
 }
 
@@ -77,12 +66,9 @@ void AAirCraftProjectile::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	if (IsActorBeingDestroyed())
-	{
-		return;
-	}
+	if (IsActorBeingDestroyed()) return;
 
-	// 1) Overlap 命中检测（近距离必中）
+	//Overlap命中检测（近距离必中）
 	TArray<AActor*> Overs;
 	GetCapsuleComponent()->GetOverlappingActors(Overs);
 	for (AActor* A : Overs)
@@ -95,17 +81,12 @@ void AAirCraftProjectile::Tick(float DeltaSeconds)
 		}
 	}
 
-	// 3) 直线飞 + 撞墙反射（原 TickFlyStraight 的内容直接内联在这里）
+	//直线飞+撞墙反射
 	if (BounceCooldown > 0.f)
 	{
 		BounceCooldown -= DeltaSeconds;
 	}
 
-	UCharacterMovementComponent* CMC = GetCharacterMovement();
-	if (!CMC)
-	{
-		return;
-	}
 
 	if (FlyDir.IsNearlyZero())
 	{
@@ -113,19 +94,15 @@ void AAirCraftProjectile::Tick(float DeltaSeconds)
 	}
 	FlyDir = FlyDir.GetSafeNormal();
 
-	// 自己推进位置，不经过 CMC / AddMovementInput
+	// 位移计算
 	const FVector FlyStart = GetActorLocation();
-	const float Step = CMC->MaxWalkSpeed * DeltaSeconds;
+	const float Step = Speed * DeltaSeconds;
 	const FVector FlyEnd = FlyStart + FlyDir * Step;
 
-	// Sweep 检测：撞墙 / 撞敌人
+	// 扫描检测：撞墙 / 撞敌人
 	FHitResult Hit;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(AirCraftSweep), false, this);
-	GetWorld()->SweepSingleByChannel(
-		Hit,
-		FlyStart,
-		FlyEnd,
-		GetCapsuleComponent()->GetComponentQuat(),
+	GetWorld()->SweepSingleByChannel(Hit, FlyStart, FlyEnd,GetCapsuleComponent()->GetComponentQuat(),
 		ECC_Pawn,
 		FCollisionShape::MakeCapsule(
 			GetCapsuleComponent()->GetScaledCapsuleRadius(),
@@ -147,10 +124,10 @@ void AAirCraftProjectile::Tick(float DeltaSeconds)
 
 		if (bSameWall && BounceCooldown > 0.f)
 		{
-			return;   // 同墙冷却内不重复反射，原地等下一帧
+			return;   //同墙冷却内不重复反射，原地等下一帧
 		}
 
-		// 镜面反射 + 推到接触点外侧
+		//镜面反射+推到接触点外侧
 		FlyDir = FlyDir.MirrorByVector(N).GetSafeNormal();
 		SetActorLocation(Hit.Location + FlyDir * 15.f, false);
 		LastBounceNormal = N;
@@ -161,7 +138,7 @@ void AAirCraftProjectile::Tick(float DeltaSeconds)
 		return;
 	}
 
-	// 没撞到：直接挪过去（sweep=false，避免和胶囊自碰）
+	// 没撞到就直接挪过去
 	SetActorLocation(FlyEnd, false);
 	SetActorRotation(FlyDir.Rotation());
 }

@@ -19,10 +19,10 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 
-	/** 只保留：设置发射方向，之后一直直线飞、撞墙反弹。 */
+	//设置发射方向，之后一直直线飞、撞墙反弹
 	void InitDirection(const FVector& InDir);
 
-	/** 命中敌人时的回调（供技能层在命中点展开时停球）。 */
+	//命中敌人时的回调
 	void SetOnEnemyHitCallback(TFunction<void(const FVector&, AActor*)> InCb);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AirCraft")

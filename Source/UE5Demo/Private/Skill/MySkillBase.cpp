@@ -28,11 +28,6 @@ bool UMySkillBase::ActivateSkill(AActor* OwnerActor)
 	return true;
 }
 
-void UMySkillBase::ApplyAreaSlow(AActor* OwnerActor, const FVector& Center, float Radius, float Duration,
-	float SlowScale)
-{
-}
-
 void UMySkillBase::StartCooldown()
 {
 	if (CurrentCooldown == 0.f)

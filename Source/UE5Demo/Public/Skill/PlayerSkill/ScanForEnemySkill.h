@@ -25,7 +25,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ScanSettings")
 	float ScanAngle = 80.f;
 	
-	//标记敌人的GameplayTag
+	//标记敌人的Tag
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ScanSettings")
 	FName EnemyTagName = FName("Enemy");
 	

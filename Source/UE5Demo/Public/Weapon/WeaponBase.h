@@ -15,9 +15,11 @@ public:
 	// Sets default values for this actor's properties
 	AWeaponBase();
 	
+	//获取枪口位置
 	UFUNCTION(BlueprintPure, Category = "Weapon")
 	FVector GetMuzzleLocation() const;
 	
+	//获取左手握持位置
 	UFUNCTION(BlueprintPure, Category = "Weapon")
 	FVector GetLeftHandGripLocation() const;
 

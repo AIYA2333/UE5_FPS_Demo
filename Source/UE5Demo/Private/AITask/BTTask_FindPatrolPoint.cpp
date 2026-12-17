@@ -18,7 +18,6 @@ EBTNodeResult::Type UBTTask_FindPatrolPoint::ExecuteTask(UBehaviorTreeComponent&
 {
 	//获取AI控制器和Pawn
 	AEnemyAIController* AICon = Cast<AEnemyAIController>(OwnerComp.GetAIOwner());
-	//安全检查
 	if (!AICon || AICon->PatrolPoints.Num() == 0) return EBTNodeResult::Failed;
 	
 	int32 CurrentIndex = AICon->CurrentPatrolPointIndex;
